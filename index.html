@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Din AI</title>
+    <style>
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #0a0612;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            background-image: 
+                radial-gradient(ellipse at 20% 50%, #1a0a2e 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, #0d0620 0%, transparent 60%),
+                linear-gradient(180deg, #0a0612 0%, #0f0a1a 100%);
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .chat-container {
+            width: 100%;
+            max-width: 520px;
+            height: 720px;
+            background: rgba(12, 8, 22, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(90, 50, 160, 0.25);
+            box-shadow: 
+                0 25px 80px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(130, 80, 200, 0.1),
+                0 0 60px rgba(80, 40, 160, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===== HEADER ===== */
+        .chat-header {
+            padding: 20px 24px 16px;
+            background: linear-gradient(180deg, rgba(20, 10, 40, 0.9), rgba(12, 8, 22, 0.6));
+            border-bottom: 1px solid rgba(90, 50, 160, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .chat-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 10%;
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(130, 80, 200, 0.3), transparent);
+        }
+
+        .avatar-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6d28d9, #4c1d95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 4px 20px rgba(90, 40, 180, 0.3);
+            flex-shrink: 0;
+            border: 1px solid rgba(130, 80, 200, 0.2);
+        }
+
+        .header-info {
+            flex: 1;
+        }
+
+        .header-info h1 {
+            color: #d4c4f0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            text-transform: uppercase;
+        }
+
+        .header-info .sub {
+            color: #7a6a9a;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        /* ===== CHAT AREA ===== */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 18px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+            background: rgba(8, 4, 16, 0.3);
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(40, 20, 70, 0.2);
+            border-radius: 10px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #6d28d9, #4c1d95);
+            border-radius: 10px;
+        }
+
+        /* ===== MESSAGE BUBBLES ===== */
+        .message {
+            max-width: 85%;
+            padding: 12px 18px;
+            border-radius: 16px;
+            font-size: 14.5px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            animation: slideUp 0.3s ease;
+            font-weight: 450;
+            letter-spacing: 0.2px;
+        }
+
+        @keyframes slideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4c1d95, #2d0b66);
+            color: #e8dfff;
+            border-bottom-right-radius: 4px;
+            border: 1px solid rgba(130, 80, 200, 0.15);
+            box-shadow: 0 4px 16px rgba(60, 30, 120, 0.2);
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: rgba(20, 12, 40, 0.8);
+            color: #d4c4f0;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(90, 50, 160, 0.12);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .message.bot strong {
+            color: #a78bfa;
+            font-weight: 600;
+        }
+
+        /* ===== TYPING ===== */
+        .typing-indicator {
+            align-self: flex-start;
+            background: rgba(20, 12, 40, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 12px 20px;
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(90, 50, 160, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #7a6a9a;
+            font-size: 13px;
+            font-weight: 500;
+            animation: slideUp 0.3s ease;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #6d28d9;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        /* ===== INPUT AREA ===== */
+        .chat-input-area {
+            padding: 14px 18px 20px;
+            background: rgba(8, 4, 16, 0.6);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(90, 50, 160, 0.08);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid rgba(90, 50, 160, 0.15);
+            border-radius: 12px;
+            background: rgba(16, 8, 32, 0.6);
+            color: #e0d4f5;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.25s ease;
+            font-family: 'Inter', sans-serif;
+            font-weight: 450;
+        }
+
+        .chat-input-area input::placeholder {
+            color: #5a4a7a;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .chat-input-area input:focus {
+            border-color: #6d28d9;
+            box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15), 0 0 30px rgba(80, 30, 160, 0.05);
+            background: rgba(20, 10, 40, 0.6);
+        }
+
+        .chat-input-area button {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #6d28d9, #4c1d95);
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(90, 40, 180, 0.25);
+            flex-shrink: 0;
+            border: 1px solid rgba(130, 80, 200, 0.1);
+        }
+
+        .chat-input-area button:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            box-shadow: 0 4px 28px rgba(90, 40, 180, 0.4);
+        }
+
+        .chat-input-area button:active {
+            transform: scale(0.94);
+        }
+
+        .chat-input-area button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 540px) {
+            .chat-container {
+                height: 94vh;
+                border-radius: 20px;
+            }
+            .chat-header {
+                padding: 16px 18px 12px;
+            }
+            .header-info h1 {
+                font-size: 17px;
+            }
+            .avatar-wrapper {
+                width: 42px;
+                height: 42px;
+                font-size: 18px;
+                border-radius: 10px;
+            }
+            .message {
+                font-size: 13.5px;
+                padding: 10px 15px;
+            }
+            .chat-input-area {
+                padding: 10px 14px 16px;
+                gap: 10px;
+            }
+            .chat-input-area input {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+            .chat-input-area button {
+                width: 44px;
+                height: 44px;
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .chat-container {
+                border-radius: 16px;
+                height: 96vh;
+            }
+            .chat-messages {
+                padding: 14px 12px 8px;
+            }
+        }
+
+        /* ===== MODERN TOUCHES ===== */
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(90, 40, 180, 0.03), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .chat-header, .chat-messages, .chat-input-area {
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20%;
+            width: 60%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(130, 80, 200, 0.2), transparent);
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- HEADER -->
+        <div class="chat-header">
+            <div class="avatar-wrapper">PA</div>
+            <div class="header-info">
+                <h1>Pendi AI</h1>
+                <div class="sub">
+                    <span class="status-dot"></span>
+                    <span>Online · Ready</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MESSAGES -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <strong>Din AI</strong> ready. Ada yang bisa dibantu?
+            </div>
+        </div>
+
+        <!-- TYPING -->
+        <div id="typingIndicator" class="typing-indicator" style="display: none; margin: 0 18px 6px 18px;">
+            <span></span><span></span><span></span> processing...
+        </div>
+
+        <!-- INPUT -->
+        <div class="chat-input-area">
+            <input type="text" id="userInput" placeholder="Type a message..." autofocus />
+            <button id="sendBtn" aria-label="Send">→</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  PENDI AI — NATURAL API RESPONSE (NO IDENTITY CHECK)
+        // ============================================================
+
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        const API_URL = 'https://api-faa.my.id/faa/gemini-ai';
+
+        const BOT_NAME = 'Din AI';
+        const BOT_AUTHOR = 'Maziyang';
+        const BOT_TEAM = 'Veyora';
+
+        // ===== HELPERS =====
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.innerHTML = text;
+            chatMessages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function showTyping(show) {
+            typingIndicator.style.display = show ? 'flex' : 'none';
+            scrollToBottom();
+        }
+
+        function setInputEnabled(enabled) {
+            userInput.disabled = !enabled;
+            sendBtn.disabled = !enabled;
+            if (enabled) userInput.focus();
+        }
+
+        // ===== PROCESS API RESPONSE =====
+        function processApiResult(result) {
+            if (!result) return result;
+            
+            let processed = result;
+            
+            // Replace Gemini → Pendi AI
+            processed = processed.replace(/Gemini/g, BOT_NAME);
+            processed = processed.replace(/gemini/g, BOT_NAME);
+            
+            // Replace Google → Muhaimin (NOT Veyora)
+            processed = processed.replace(/Google/g, BOT_AUTHOR);
+            processed = processed.replace(/google/g, BOT_AUTHOR);
+            
+            return processed;
+        }
+
+        // ===== API CALL (GET METHOD) =====
+        async function fetchAIResponse(userMessage) {
+            try {
+                const encodedMessage = encodeURIComponent(userMessage);
+                const url = `${API_URL}?text=${encodedMessage}`;
+                
+                console.log('Calling API:', url);
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('API Response:', data);
+
+                if (data.status === true && data.result) {
+                    return processApiResult(data.result);
+                } else {
+                    return '⚠️ Failed to process. Please try again.';
+                }
+            } catch (error) {
+                console.error('API Error:', error);
+                return '⚠️ Connection error. Check your network and try again.';
+            }
+        }
+
+        // ===== HANDLE USER MESSAGE =====
+        async function handleUserMessage() {
+            const rawMessage = userInput.value.trim();
+            if (!rawMessage) return;
+
+            addMessage(rawMessage, 'user');
+            userInput.value = '';
+            setInputEnabled(false);
+            showTyping(true);
+
+            // LANGSUNG PERGI KE API - TANPA IDENTITY CHECK
+            try {
+                const aiReply = await fetchAIResponse(rawMessage);
+                showTyping(false);
+                addMessage(aiReply, 'bot');
+            } catch (err) {
+                showTyping(false);
+                addMessage('❌ System error. Please try again later.', 'bot');
+                console.error(err);
+            } finally {
+                setInputEnabled(true);
+            }
+        }
+
+        // ===== EVENTS =====
+        sendBtn.addEventListener('click', handleUserMessage);
+
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!sendBtn.disabled) {
+                    handleUserMessage();
+                }
+            }
+        });
+
+        window.addEventListener('load', () => {
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>
